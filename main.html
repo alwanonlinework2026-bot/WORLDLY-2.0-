@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a35">
+<title>WORLDLY - Free AI Tools That Level Up With You</title>
+<meta name="description" content="WORLDLY is a free ecosystem of AI tools. Earn XP, level up and unlock more daily AI energy and new tools.">
+<style>
+:root{--navy:#101a35;--navy2:#17264a;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399;--text:#e8eefc;--muted:#9fb0d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--navy);color:var(--text);line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+a{text-decoration:none;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-weight:800;letter-spacing:.08em;font-size:15px}
+select{background:var(--navy2);color:var(--text);border:1px solid #243659;border-radius:10px;padding:8px 10px;font-size:14px}
+h1{font-size:30px;line-height:1.25;margin:18px 0 8px}
+h1 span{color:var(--cyan)}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.card{background:var(--navy2);border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid #243659}
+.row{display:flex;justify-content:space-between;gap:8px}
+.stat{text-align:center;flex:1}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--muted)}
+.bar{height:10px;background:#0b1328;border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .5s}
+.small{font-size:12px;color:var(--muted)}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 10px}
+.tool{display:block}
+.tool.open:active{border-color:var(--cyan)}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan)}
+.tool h3{margin:4px 0;font-size:19px}
+.tool p{margin:0;color:var(--muted);font-size:14px}
+.tool.off{opacity:.55}
+.tool.off .tag{color:var(--gold)}
+.game{border-color:var(--gold)}
+.game .tag{color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="logo">WORLDLY</div><select id="lang"></select></div>
+
+<h1 data-i="h1"></h1>
+<p class="sub" data-i="sub"></p>
+
+<div class="card">
+<div class="row">
+<div class="stat"><b id="lvl">1</b><span data-i="level"></span></div>
+<div class="stat"><b id="xp">0</b><span data-i="xp"></span></div>
+<div class="stat"><b id="en">3/3</b><span data-i="energy"></span></div>
+</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="small" id="prog"></div>
+</div>
+
+<h2 data-i="tools"></h2>
+<div id="list"></div>
+
+<h2 data-i="earn"></h2>
+<a class="card tool open game" href="arena.html">
+<div class="tag" data-i="gameTag"></div>
+<h3>Life Arena</h3>
+<p data-i="gameDesc"></p>
+</a>
+
+<footer><span data-i="foot"></span><br>&copy; WORLDLY</footer>
+</div>
+
+<script src="worldly.js"></script>
+<script>
+var LANGS=[["en","English","ltr"],["fa","فارسی","rtl"],["ar","العربية","rtl"],["ru","Русский","ltr"],["hi","हिन्दी","ltr"],["tr","Türkçe","ltr"],["zh","中文","ltr"]];
+var T={
+en:{h1:"Free AI tools that <span>level up</span> with you",sub:"Earn XP, level up, and unlock more daily AI energy and new tools.",level:"LEVEL",xp:"TOTAL XP",energy:"AI ENERGY TODAY",tools:"AI tools",earn:"Earn XP",gameTag:"Game",gameDesc:"Complete 3 daily missions, keep your streak and climb the leagues. More XP means more AI power.",foot:"Your progress is saved on this device only.",open:"Open",unlock:"Unlocks at level {l}",soon:"Coming soon",prog:"{n} XP to level {l}",aiTag:"AI tool",dr:"Paste any AI prompt, get a score out of 100 and a stronger version.",job:"See how exposed your job is to AI and which skills protect you.",slot:"Spin a random prompt challenge and win bonus XP."},
+fa:{h1:"ابزارهای رایگان هوش مصنوعی که با شما <span>رشد می‌کنند</span>",sub:"امتیاز (XP) بگیرید، سطح بالا بروید و انرژی روزانهٔ هوش مصنوعی و ابزارهای جدید را باز کنید.",level:"سطح",xp:"کل XP",energy:"انرژی AI امروز",tools:"ابزارهای هوش مصنوعی",earn:"کسب XP",gameTag:"بازی",gameDesc:"هر روز ۳ ماموریت انجام بدهید، زنجیرهٔ روزانه را نگه دارید و در لیگ‌ها بالا بروید. XP بیشتر یعنی قدرت AI بیشتر.",foot:"پیشرفت شما فقط روی همین دستگاه ذخیره می‌شود.",open:"باز کردن",unlock:"باز می‌شود در سطح {l}",soon:"به‌زودی",prog:"{n} XP تا سطح {l}",aiTag:"ابزار AI",dr:"هر پرامپت هوش مصنوعی را بچسبانید، نمرهٔ ۱۰۰ و نسخهٔ قوی‌تر بگیرید.",job:"ببینید شغل شما چقدر در معرض هوش مصنوعی است و کدام مهارت‌ها محافظتتان می‌کنند.",slot:"یک چالش تصادفی پرامپت‌نویسی بچرخانید و XP جایزه بگیرید."},
+ar:{h1:"أدوات ذكاء اصطناعي مجانية <span>تتطور</span> معك",sub:"اكسب نقاط الخبرة (XP) وارتقِ بمستواك لتفتح طاقة يومية أكبر وأدوات جديدة.",level:"المستوى",xp:"إجمالي XP",energy:"طاقة AI اليوم",tools:"أدوات الذكاء الاصطناعي",earn:"اكسب XP",gameTag:"لعبة",gameDesc:"أنجز 3 مهام يومية، حافظ على سلسلتك وتسلق الدوريات. كلما زادت XP زادت قوة الذكاء الاصطناعي.",foot:"يُحفظ تقدمك على هذا الجهاز فقط.",open:"فتح",unlock:"يُفتح عند المستوى {l}",soon:"قريباً",prog:"{n} XP للمستوى {l}",aiTag:"أداة AI",dr:"الصق أي برومبت واحصل على تقييم من 100 ونسخة أقوى.",job:"اعرف مدى تعرض وظيفتك للذكاء الاصطناعي وما المهارات التي تحميك.",slot:"أدر تحدياً عشوائياً لكتابة البرومبت واربح XP إضافية."},
+ru:{h1:"Бесплатные ИИ-инструменты, которые <span>растут</span> вместе с вами",sub:"Зарабатывайте XP, повышайте уровень и открывайте больше ежедневной энергии ИИ и новые инструменты.",level:"УРОВЕНЬ",xp:"ВСЕГО XP",energy:"ЭНЕРГИЯ ИИ СЕГОДНЯ",tools:"ИИ-инструменты",earn:"Заработать XP",gameTag:"Игра",gameDesc:"Выполняйте 3 задания в день, держите серию и поднимайтесь по лигам. Больше XP — больше мощности ИИ.",foot:"Ваш прогресс хранится только на этом устройстве.",open:"Открыть",unlock:"Откроется на уровне {l}",soon:"Скоро",prog:"{n} XP до уровня {l}",aiTag:"ИИ-инструмент",dr:"Вставьте любой промпт для ИИ, получите оценку из 100 и улучшенную версию.",job:"Узнайте, насколько ваша профессия подвержена влиянию ИИ и какие навыки вас защищают.",slot:"Крутите случайный челлендж по промптам и получайте бонусные XP."},
+hi:{h1:"मुफ़्त AI टूल्स जो आपके साथ <span>आगे बढ़ते हैं</span>",sub:"XP कमाएँ, लेवल बढ़ाएँ और रोज़ाना ज़्यादा AI ऊर्जा व नए टूल्स अनलॉक करें।",level:"लेवल",xp:"कुल XP",energy:"आज की AI ऊर्जा",tools:"AI टूल्स",earn:"XP कमाएँ",gameTag:"गेम",gameDesc:"रोज़ 3 मिशन पूरे करें, स्ट्रीक बनाए रखें और लीग में ऊपर चढ़ें। ज़्यादा XP यानी ज़्यादा AI शक्ति।",foot:"आपकी प्रगति सिर्फ़ इसी डिवाइस पर सेव रहती है।",open:"खोलें",unlock:"लेवल {l} पर खुलेगा",soon:"जल्द आ रहा है",prog:"लेवल {l} तक {n} XP बाकी",aiTag:"AI टूल",dr:"कोई भी AI प्रॉम्प्ट पेस्ट करें, 100 में से स्कोर और बेहतर वर्शन पाएँ।",job:"जानें आपकी नौकरी AI से कितनी प्रभावित है और कौन-सी स्किल्स आपको बचाती हैं।",slot:"रैंडम प्रॉम्प्ट चैलेंज घुमाएँ और बोनस XP जीतें।"},
+tr:{h1:"Sizinle birlikte <span>seviye atlayan</span> ücretsiz yapay zekâ araçları",sub:"XP kazanın, seviye atlayın; günlük yapay zekâ enerjinizi artırın ve yeni araçların kilidini açın.",level:"SEVİYE",xp:"TOPLAM XP",energy:"BUGÜNKÜ YZ ENERJİSİ",tools:"Yapay zekâ araçları",earn:"XP kazan",gameTag:"Oyun",gameDesc:"Günde 3 görev tamamlayın, serinizi koruyun ve liglerde yükselin. Daha fazla XP, daha fazla yapay zekâ gücü demek.",foot:"İlerlemeniz yalnızca bu cihazda saklanır.",open:"Aç",unlock:"{l}. seviyede açılır",soon:"Çok yakında",prog:"{l}. seviyeye {n} XP",aiTag:"YZ aracı",dr:"Herhangi bir yapay zekâ istemini yapıştırın, 100 üzerinden puan ve daha güçlü bir sürüm alın.",job:"Mesleğinizin yapay zekâdan ne kadar etkilendiğini ve hangi becerilerin sizi koruduğunu görün.",slot:"Rastgele bir istem yazma görevi çevirin ve bonus XP kazanın."},
+zh:{h1:"与你一起<span>升级</span>的免费 AI 工具",sub:"赚取 XP、提升等级，解锁更多每日 AI 能量和新工具。",level:"等级",xp:"总 XP",energy:"今日 AI 能量",tools:"AI 工具",earn:"赚取 XP",gameTag:"游戏",gameDesc:"每天完成 3 个任务，保持连续打卡，向更高联赛攀升。XP 越多，AI 能力越强。",foot:"你的进度仅保存在此设备上。",open:"打开",unlock:"{l} 级解锁",soon:"即将推出",prog:"距离 {l} 级还差 {n} XP",aiTag:"AI 工具",dr:"粘贴任意 AI 提示词，获得满分 100 的评分和更强的改进版本。",job:"了解你的职业受 AI 影响有多大，以及哪些技能能保护你。",slot:"转动老虎机获得随机提示词挑战，赢取额外 XP。"}
+};
+var TOOLS=[
+{id:"prompt-doctor",href:"prompt-doctor.html",live:true,name:"Dr. Prompt",d:"dr"},
+{id:"job-safety",href:"",live:false,name:"AI Job Safety Checker",d:"job"},
+{id:"slot-machine",href:"",live:false,name:"Prompt Slot Machine",d:"slot"}
+];
+var LK="worldly_lang";
+function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(m,k){return o[k]})}
+function getLang(){var l="en";try{l=localStorage.getItem(LK)||"en"}catch(e){}return T[l]?l:"en"}
+var sel=document.getElementById("lang");
+LANGS.forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];sel.appendChild(o)});
+function render(){
+ var l=getLang(),t=T[l],dir="ltr";
+ LANGS.forEach(function(x){if(x[0]===l)dir=x[2]});
+ document.documentElement.lang=l;
+ document.documentElement.dir=dir;
+ sel.value=l;
+ var els=document.querySelectorAll("[data-i]");
+ for(var i=0;i<els.length;i++){var k=els[i].getAttribute("data-i");if(t[k]!==undefined)els[i].innerHTML=t[k]}
+ var W=window.Worldly;
+ var lv=W?W.level():1,xp=W?W.xp():0,left=W?W.energyLeft():3,max=W?W.maxEnergy():3;
+ var cur=50*(lv-1)*(lv-1),next=50*lv*lv;
+ document.getElementById("lvl").textContent=lv;
+ document.getElementById("xp").textContent=xp;
+ document.getElementById("en").textContent=left+"/"+max;
+ document.getElementById("fill").style.width=Math.min(100,Math.round((xp-cur)/(next-cur)*100))+"%";
+ document.getElementById("prog").textContent=fmt(t.prog,{n:next-xp,l:lv+1});
+ var html="";
+ TOOLS.forEach(function(x){
+  var req=(W&&W.tools[x.id])?W.tools[x.id].level:1;
+  var locked=lv<req,open=x.live&&!locked;
+  var tag=open?t.aiTag:(!x.live?t.soon:fmt(t.unlock,{l:req}));
+  var inner='<div class="tag">'+tag+'</div><h3>'+x.name+'</h3><p>'+t[x.d]+'</p>';
+  var cls="card tool "+(open?"open":"off");
+  html+=open?'<a class="'+cls+'" href="'+x.href+'">'+inner+'</a>':'<div class="'+cls+'">'+inner+'</div>';
+ });
+ document.getElementById("list").innerHTML=html;
+}
+sel.addEventListener("change",function(){
+ try{localStorage.setItem(LK,this.value)}catch(e){}
+ render();
+});
+render();
+</script>
+</body>
+</html>
