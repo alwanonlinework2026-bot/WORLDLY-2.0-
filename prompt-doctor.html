@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a35">
+<title>Dr. Prompt - Free AI Prompt Score and Fixer | WORLDLY</title>
+<meta name="description" content="Paste your ChatGPT, Claude or Gemini prompt. Dr. Prompt scores it out of 100, shows what is missing and gives you a better version to copy.">
+<style>
+:root{--navy:#101a35;--navy2:#17264a;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399;--red:#f87171;--text:#e8eefc;--muted:#9fb0d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--navy);color:var(--text);line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+a{color:var(--cyan);text-decoration:none}
+h1{margin:8px 0 4px;font-size:26px}
+h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.card{background:var(--navy2);border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid #243659}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+textarea{width:100%;min-height:130px;background:#0b1328;color:var(--text);border:1px solid #243659;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;resize:vertical}
+button{background:var(--cyan);color:#06222b;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.ghost{background:transparent;color:var(--muted);border:1px solid #243659;font-weight:500}
+.score{font-size:54px;font-weight:800;line-height:1}
+.verdict{font-weight:700;margin-top:4px}
+.bar{height:12px;background:#0b1328;border-radius:99px;overflow:hidden;margin:12px 0}
+.fill{height:100%;width:0;transition:width .6s}
+.chk{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #243659;font-size:14px}
+.chk:first-of-type{border-top:0}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--red);font-weight:700}
+.tip{color:var(--muted);font-size:13px;margin-top:2px}
+.small{font-size:12px;color:var(--muted)}
+#msg{min-height:22px;color:var(--gold);font-weight:600;text-align:center;margin:4px 0 12px}
+.hide{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="row"><a href="index.html">&larr; WORLDLY</a><a href="arena.html">Life Arena</a></div>
+<h1>Dr. Prompt</h1>
+<p class="sub">Paste any AI prompt. Get a score out of 100, see what is missing and copy a stronger version.</p>
+
+<div class="card">
+<div class="row small"><span>Your XP: <b id="xp">0</b></span><span id="left"></span></div>
+</div>
+
+<div class="card">
+<textarea id="inp" placeholder="Example: Write a resume"></textarea>
+<div class="row" style="margin-top:10px">
+<button id="go">Diagnose my prompt</button>
+<button class="ghost" id="ex">Try an example</button>
+</div>
+</div>
+
+<div id="msg"></div>
+
+<div id="res" class="hide">
+<div class="card">
+<div class="score"><span id="sc">0</span><span style="font-size:20px;color:var(--muted)">/100</span></div>
+<div class="verdict" id="vd"></div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+</div>
+
+<div class="card">
+<h2>Checkup</h2>
+<div id="list"></div>
+</div>
+
+<div class="card">
+<h2>Stronger version</h2>
+<p class="small" style="margin-top:0">Replace the [brackets] with your own details, then copy.</p>
+<textarea id="better" readonly></textarea>
+<div class="row" style="margin-top:10px"><button id="copy">Copy prompt</button></div>
+</div>
+</div>
+
+<footer>Dr. Prompt checks structure with simple rules. It does not read your meaning like a human expert.<br>&copy; WORLDLY</footer>
+</div>
+
+<script>
+var AK="worldly_life_arena_v1";
+var PK="worldly_prompt_doctor_v1";
+var DAILY_MAX=5;
+
+function wc(t){var m=t.trim().match(/\S+/g);return m?m.length:0}
+function has(t,re){return re.test(t)}
+
+var CHECKS=[
+{name:"Role",pts:15,test:function(t){return has(t,/\b(you are|act as|act like|pretend|imagine you|as an? (expert|professional|teacher|coach|consultant))\b/i)},tip:"Tell the AI who to be, for example: You are an expert career coach.",add:"You are an expert [role]."},
+{name:"Clear task",pts:15,test:function(t){return has(t,/\b(write|create|explain|list|summari[sz]e|analy[sz]e|translate|generate|compare|plan|draft|review|rewrite|suggest|design|build|give me|make)\b/i)},tip:"Start with a clear action word such as write, explain, compare or plan.",add:"Task: [what exactly should the AI do?]"},
+{name:"Context and detail",pts:15,test:function(t){return wc(t)>=25},tip:"Add background: who it is for, your situation, what you already tried. Aim for 25+ words.",add:"Context: [your situation and background]"},
+{name:"Audience",pts:10,test:function(t){return has(t,/\b(audience|for (a|an|my|the)?\s?(beginner|beginners|student|students|kids|children|manager|managers|customer|customers|client|clients|expert|experts|team|reader|readers|investor|investors)|target)\b/i)},tip:"Say who will read the result: beginners, managers, customers...",add:"Audience: [who will read this]"},
+{name:"Output format",pts:15,test:function(t){return has(t,/\b(bullet|bullets|table|steps|step-by-step|paragraph|paragraphs|json|format|outline|checklist|\d+\s?(words|sentences|points|items|ideas|lines))\b/i)},tip:"Choose the shape of the answer: bullet list, table, 5 steps, max 150 words...",add:"Format: [bullet list / table / steps], max [number] words."},
+{name:"Tone",pts:10,test:function(t){return has(t,/\b(tone|formal|friendly|casual|professional|funny|simple|persuasive|warm|confident|polite|serious)\b/i)},tip:"Name the voice you want: friendly, formal, confident, simple...",add:"Tone: [friendly / formal / confident]."},
+{name:"Rules and limits",pts:10,test:function(t){return has(t,/\b(must|avoid|do not|don't|never|only|without|limit|at most|at least|no more than)\b/i)},tip:"Add what to avoid or the limits: avoid jargon, no more than 5 points.",add:"Rules: avoid [what you do not want]."},
+{name:"Example",pts:10,test:function(t){return has(t,/\b(for example|for instance|e\.g\.|such as|example:|like this)\b/i)},tip:"Show a small example of the style or result you expect.",add:"Example of what I want: [short example]"}
+];
+
+var EXAMPLE="Write a resume";
+
+function verdict(s){
+ if(s>=85)return["Excellent prompt","#34d399"];
+ if(s>=65)return["Good, a few gaps","#22d3ee"];
+ if(s>=40)return["Needs work","#fbbf24"];
+ return["Too vague","#f87171"];
+}
+
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function readArena(){
+ var s=null;try{s=JSON.parse(localStorage.getItem(AK))}catch(e){}
+ if(!s||typeof s!=="object")s={xp:0,streak:0,lastFull:"",day:"",done:[false,false,false],badges:[]};
+ return s;
+}
+function award(n){
+ var s=readArena();s.xp=(s.xp||0)+n;
+ try{localStorage.setItem(AK,JSON.stringify(s))}catch(e){}
+}
+function readDaily(){
+ var d=null;try{d=JSON.parse(localStorage.getItem(PK))}catch(e){}
+ var t=todayKey();
+ if(!d||d.day!==t)d={day:t,n:0};
+ return d;
+}
+function saveDaily(d){try{localStorage.setItem(PK,JSON.stringify(d))}catch(e){}}
+
+function showXP(){
+ document.getElementById("xp").textContent=readArena().xp||0;
+ var left=DAILY_MAX-readDaily().n;
+ document.getElementById("left").textContent=left>0?(left+" XP checkups left today"):"Daily XP limit reached";
+}
+
+function diagnose(){
+ var t=document.getElementById("inp").value.trim();
+ var msg=document.getElementById("msg");
+ if(wc(t)<1){msg.textContent="Paste a prompt first.";return}
+ var score=0,list=document.getElementById("list"),missing=[];
+ list.innerHTML="";
+ CHECKS.forEach(function(c){
+  var ok=c.test(t);
+  if(ok)score+=c.pts;else missing.push(c);
+  var row=document.createElement("div");row.className="chk";
+  var left=document.createElement("div");
+  var n=document.createElement("div");n.textContent=c.name+" ("+c.pts+" pts)";
+  left.appendChild(n);
+  if(!ok){var tp=document.createElement("div");tp.className="tip";tp.textContent=c.tip;left.appendChild(tp)}
+  var right=document.createElement("div");right.className=ok?"ok":"no";right.textContent=ok?"Found":"Missing";
+  row.appendChild(left);row.appendChild(right);list.appendChild(row);
+ });
+ document.getElementById("sc").textContent=score;
+ var v=verdict(score);
+ var vd=document.getElementById("vd");vd.textContent=v[0];vd.style.color=v[1];
+ var f=document.getElementById("fill");f.style.background=v[1];f.style.width="0";
+ setTimeout(function(){f.style.width=score+"%"},50);
+
+ var parts=[],roleMissing=missing.filter(function(c){return c.name==="Role"}).length>0;
+ if(roleMissing)parts.push(CHECKS[0].add);
+ parts.push(t);
+ missing.forEach(function(c){if(c.name!=="Role")parts.push(c.add)});
+ document.getElementById("better").value=parts.join("\n");
+ document.getElementById("res").classList.remove("hide");
+
+ var d=readDaily();
+ if(d.n<DAILY_MAX){
+  var gain=10+(score>=80?5:0);
+  award(gain);d.n+=1;saveDaily(d);
+  msg.textContent="+"+gain+" XP for your checkup";
+ }else{
+  msg.textContent="Daily XP limit reached. Come back tomorrow for more XP.";
+ }
+ showXP();
+}
+
+document.getElementById("go").addEventListener("click",diagnose);
+document.getElementById("ex").addEventListener("click",function(){document.getElementById("inp").value=EXAMPLE});
+document.getElementById("copy").addEventListener("click",function(){
+ var ta=document.getElementById("better"),msg=document.getElementById("msg");
+ function done(){msg.textContent="Copied!"}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();document.execCommand("copy");done()});
+ }else{ta.select();document.execCommand("copy");done()}
+});
+showXP();
+</script>
+</body>
+                                 </html>
