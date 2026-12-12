@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="analytics.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a35">
+<title>Coach Room - 10 Specialist Coaches for Daily Life | WORLDLY</title>
+<meta name="description" content="Talk about your day with 10 specialist coaches: planning, focus, health, mindset, learning, writing, career, money, relationships and ideas. Earn XP as you grow.">
+<style>
+:root{--navy:#101a35;--navy2:#17264a;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399;--red:#f87171;--text:#e8eefc;--muted:#9fb0d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--navy);color:var(--text);line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+a{color:var(--cyan);text-decoration:none}
+h1{margin:8px 0 4px;font-size:26px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 10px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.card{background:var(--navy2);border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid #243659}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat{text-align:center;flex:1}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted)}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sp{background:var(--navy2);border:1px solid #243659;border-radius:14px;padding:10px;text-align:left;color:var(--text);cursor:pointer;font:inherit;font-weight:400;white-space:normal}
+.sp b{display:block;font-size:15px}
+.sp span{font-size:12px;color:var(--muted);display:block}
+.sp.on{border-color:var(--cyan);background:#10335a}
+.sp.lock{opacity:.5}
+.sp .lk{color:var(--gold);font-size:11px;margin-top:2px}
+.head{font-weight:700;margin-bottom:2px}
+.msgs{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;padding:4px 0;margin:10px 0}
+.m{padding:10px 12px;border-radius:12px;font-size:15px;white-space:pre-wrap;max-width:94%;word-wrap:break-word}
+.m.you{align-self:flex-end;background:#0e3a4a;border:1px solid #1d6a82}
+.m.bot{align-self:flex-start;background:#0f1b38;border:1px solid #243659}
+.m small{display:block;color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:#0f1b38;color:var(--text);border:1px solid #243659;border-radius:99px;padding:6px 10px;font-size:13px;font-weight:400;cursor:pointer}
+.chip.on{border-color:var(--cyan);background:#10335a}
+textarea{width:100%;min-height:80px;background:#0b1328;color:var(--text);border:1px solid #243659;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;resize:vertical}
+button.go{background:var(--cyan);color:#06222b;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;margin-top:8px}
+#msg{min-height:22px;color:var(--gold);font-weight:600;text-align:center;margin:6px 0}
+.small{font-size:12px;color:var(--muted)}
+.hide{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="main2">&larr; WORLDLY AI Tools</a>
+<h1>Coach Room</h1>
+<p class="sub">Talk about your day with 10 specialist coaches. Chat uses AI energy and earns a little XP.</p>
+
+<div class="card">
+<div class="row">
+<div class="stat"><b id="lvl">1</b><span>LEVEL</span></div>
+<div class="stat"><b id="xp">0</b><span>TOTAL XP</span></div>
+<div class="stat"><b id="en">3/3</b><span>AI ENERGY TODAY</span></div>
+</div>
+</div>
+
+<h2>Choose a specialist</h2>
+<div class="specs" id="specs"></div>
+
+<div class="card hide" id="room" style="margin-top:14px">
+<div class="head" id="rhead"></div>
+<div class="small" id="rrole"></div>
+<div class="chips" id="starters"></div>
+<div class="msgs" id="msgs"></div>
+<div class="small">How are you feeling right now?</div>
+<div class="chips" id="moods"></div>
+<textarea id="inp" maxlength="500" placeholder="Tell your coach about your day, a habit or a problem..."></textarea>
+<button class="go" id="send">Send</button>
+</div>
+
+<div id="msg"></div>
+
+<footer>Coach Room uses built-in guidance written for this site. It is not a live AI model and cannot diagnose, treat or replace a doctor, therapist, lawyer or financial adviser. Chats are not saved.<br>&copy; WORLDLY</footer>
+</div>
+
+<script src="worldly.js"></script>
+<script>
+var SP=[
+{id:"atlas",e:"🧭",n:"Atlas",r:"Goals and planning",lvl:1,
+ topics:[
+ {k:["goal","dream","plan","future","target","big"],t:["Write the goal as one sentence with a date, for example: finish X by March 1.","Break it into 3 milestones, then pick only the first one for this week.","A goal without a first step stays a wish. Name a step you can do in 10 minutes."],a:"Write your goal in one sentence and your first 10-minute step."},
+ {k:["overwhelm","too much","busy","behind","lost","stuck"],t:["List everything on your mind, then circle only 3 things that matter this week.","Cross out anything that does not move your top goal.","Feeling stuck often means the next step is too big. Cut it in half."],a:"Write the one thing you will do first tomorrow morning."},
+ {k:["habit","routine","consistent","discipline","procrastinat"],t:["Attach the new habit to something you already do, like after your morning coffee.","Make it so small you cannot say no. Two minutes counts.","Mark each day with an X on a calendar and try never to miss twice."],a:"Pick one habit and tie it to an existing routine."}],
+ fb:{t:["Tell me one thing you want to improve and by when.","A good plan has a goal, a deadline and a first step.","Pick one priority for today and protect it."],a:"Write your top priority for today."},
+ q:["What is the one goal that matters most this month?","What would make today a win?"],
+ st:["I have a big goal but I do not know where to start","I feel behind on everything"]},
+{id:"focus",e:"🎯",n:"Focus",r:"Deep work and productivity",lvl:1,
+ topics:[
+ {k:["phone","scroll","social","distract","notification","instagram","tiktok","youtube"],t:["Put the phone in another room for one 25-minute block.","Turn off all notifications except calls.","Decide your next scroll time in advance so it becomes a reward, not a reflex."],a:"Run one 25-minute block with the phone out of reach."},
+ {k:["start","procrastinat","lazy","motivation","delay","putting off"],t:["Start with a 5-minute timer. Starting is the hard part, not finishing.","Open the file or tool first and do the ugliest first step.","Motivation usually follows action, not the other way around."],a:"Set a 5-minute timer and begin the task now."},
+ {k:["focus","concentrate","attention","wander","fog"],t:["Work 25 minutes, rest 5, and write distractions on paper instead of following them.","Do your hardest task in your first energetic hour.","Close extra tabs. One task, one window."],a:"Pick one task and one window and work 25 minutes."}],
+ fb:{t:["Choose one task and protect 25 minutes for it.","Remove one distraction before you start.","Finish a small task first to build momentum."],a:"Pick your most important task and time-box it."},
+ q:["What is the one task you keep avoiding?","What usually pulls you away when you work?"],
+ st:["I keep checking my phone","I cannot make myself start"]},
+{id:"pulse",e:"💪",n:"Pulse",r:"Health, sleep and energy",lvl:1,
+ topics:[
+ {k:["sleep","tired","insomnia","wake","night","bed","exhaust"],t:["Keep a steady wake-up time, even on weekends.","Avoid screens for 30 minutes before bed if you can.","Keep your room cool, dark and quiet."],a:"Choose tonight's bedtime and set an alarm for it."},
+ {k:["exercise","workout","gym","walk","run","move","fitness"],t:["A 15-minute walk counts. Consistency beats intensity.","Lay out your clothes the night before to remove friction.","Pair movement with something you enjoy, like music or a podcast."],a:"Walk for 15 minutes today."},
+ {k:["eat","food","water","hungry","snack","sugar","coffee"],t:["Drink a glass of water first, then notice if you are really hungry.","Add one simple good thing, like fruit or protein, instead of banning foods.","Eat at regular times to avoid energy crashes."],a:"Drink a glass of water and plan one balanced meal."}],
+ fb:{t:["Energy comes from sleep, movement, water and regular meals.","Small changes done daily beat big changes done once.","Notice what time of day your energy dips and plan around it."],a:"Drink water and stretch for 2 minutes."},
+ q:["How did you sleep last night?","When does your energy drop during the day?"],
+ st:["I am tired all the time","I want to start exercising"]},
+{id:"mind",e:"🧠",n:"Mind",r:"Stress and mindset",lvl:2,
+ topics:[
+ {k:["stress","anxious","anxiety","worry","nervous","panic","pressure","overthink"],t:["Breathe in for 4 seconds and out for 6, five times. A longer exhale calms the body.","Write the worry down, then split it into what you can control and what you cannot.","Do the smallest next action. Action reduces worry more than thinking."],a:"Do five slow breaths, then write one thing you can control."},
+ {k:["sad","down","lonely","empty","cry","hopeless"],t:["Thank you for saying it out loud. Feelings like this are heavy, and you do not have to carry them alone.","Reach out to one person today, even with a short message.","Gentle basics help: water, daylight and a short walk."],a:"Send one message to someone you trust."},
+ {k:["confidence","fear","afraid","doubt","shy","impostor","not good enough"],t:["Confidence usually comes after action, so aim for a small brave step.","Write three things you handled well this month.","Talk to yourself the way you would talk to a friend."],a:"Do one small thing that scares you a little."}],
+ fb:{t:["Name what you feel in one word. It makes it smaller.","Take three slow breaths before your next task.","Be as kind to yourself as you would be to a friend."],a:"Take three slow breaths."},
+ q:["What is weighing on you most today?","What would help you feel 10 percent better?"],
+ st:["I feel stressed today","I doubt myself a lot"]},
+{id:"sage",e:"📚",n:"Sage",r:"Learning",lvl:2,
+ topics:[
+ {k:["learn","study","skill","course","start","beginner","new"],t:["Pick one skill and one resource. Too many courses stall progress.","Study in short sessions of 25 minutes and review the next day.","Build something small early. Projects teach faster than watching."],a:"Choose one skill and schedule 25 minutes for it."},
+ {k:["remember","memory","forget","exam","test","revision"],t:["Test yourself instead of rereading. Recall is what builds memory.","Review after 1 day, 3 days and 7 days.","Explain the idea out loud as if teaching a friend."],a:"Close the book and write what you remember."},
+ {k:["language","english","vocabulary","words","speak","grammar"],t:["Learn words inside short sentences, not alone.","Speak out loud for 5 minutes daily, even to yourself.","Read or listen to something you actually enjoy."],a:"Say 5 sentences out loud in the language you study."}],
+ fb:{t:["Learning sticks when you use it. Apply what you learn the same day.","One focused session a day beats a long weekend binge.","Write down three things you learned today."],a:"Write 3 things you learned today."},
+ q:["What is the one skill you want to learn this month?","How much time can you give it each day?"],
+ st:["I want to learn a new skill","How do I remember what I study?"]},
+{id:"scribe",e:"✍️",n:"Scribe",r:"Writing and communication",lvl:3,
+ topics:[
+ {k:["email","message","reply","write to","letter","text"],t:["Start with the point in the first line, then add details.","Keep it short: one request per message.","End with a clear next step and a date."],a:"Rewrite your message in 3 sentences: point, detail, next step."},
+ {k:["resume","cv","cover","application","linkedin","bio"],t:["Lead with results and numbers, not duties.","Match your words to the job description.","Keep it to one page with one clear headline."],a:"Rewrite one line of your resume to show a result."},
+ {k:["post","blog","article","caption","content","story","write"],t:["Write one idea per piece and finish a messy first draft before editing.","Open with a hook: a question, a surprise or a small story.","Read it out loud. Cut anything that sounds stiff."],a:"Write a 100-word rough draft without editing."}],
+ fb:{t:["Say the main point first, in one sentence.","Short sentences are easier to read and to trust.","Write the first draft quickly and edit later."],a:"Write your main point in one sentence."},
+ q:["Who is this message for, and what should they do after reading it?","What is the one thing you want them to remember?"],
+ st:["Help me write a clear message","How do I improve my resume?"]},
+{id:"compass",e:"💼",n:"Compass",r:"Career and income",lvl:3,
+ topics:[
+ {k:["job","career","work","hire","interview","promotion","boss"],t:["List three skills employers pay for and rate yourself on each.","Prepare two short stories that show results for interviews.","Ask what the role needs most, then tailor your answer."],a:"Write down 3 skills and one proof for each."},
+ {k:["income","earn","online","freelance","side","business","clients","remote"],t:["Sell one clear service to one type of person first.","Start with a small offer and ask for feedback fast.","Show proof: samples, results or testimonials."],a:"Write one sentence: I help [who] do [what]."},
+ {k:["upskill","future","ai","portfolio"],t:["Combine your main skill with AI tools. That pairing is valuable.","Choose skills you can show in a small project.","Build a simple portfolio with 3 pieces."],a:"Pick one project that shows your skill."}],
+ fb:{t:["Know your strongest skill and who values it.","Small proof beats big claims, so build a sample.","Spend 20 minutes a day on career growth."],a:"Spend 20 minutes on one career task."},
+ q:["What work do you want to be doing in one year?","What skill do you already have that people pay for?"],
+ st:["I want to earn online","How do I prepare for an interview?"]},
+{id:"ledger",e:"💰",n:"Ledger",r:"Money habits",lvl:4,
+ topics:[
+ {k:["budget","spend","spending","expenses","bills","save","saving"],t:["Write down what you spent this week. Awareness comes first.","Pay yourself first: move a small fixed amount to savings when you are paid.","Cut one recurring cost you barely use."],a:"List this week's 5 biggest expenses."},
+ {k:["debt","loan","owe","credit"],t:["List every debt with its amount and interest rate.","Cover the minimum on all, then put extra on one.","Avoid new debt while you pay down the old."],a:"List your debts in one place."},
+ {k:["buy","goal","emergency","invest"],t:["Name the goal and the amount, then divide it by months.","Build a small emergency buffer before taking risks.","Keep it simple and automatic."],a:"Name one money goal with an amount and a date."}],
+ fb:{t:["Track, then trim, then automate.","Small steady saving beats occasional big saving.","Know the difference between needs and wants before you spend."],a:"Write down today's spending."},
+ q:["Where does most of your money go each month?","What is one money goal for this year?"],
+ st:["I cannot save money","How do I make a budget?"]},
+{id:"bond",e:"🤝",n:"Bond",r:"Relationships and communication",lvl:4,
+ topics:[
+ {k:["argue","fight","angry","conflict","upset","mad","misunderstand"],t:["Pause before replying. A 10-minute break prevents regret.","Start with how you feel, not what they did: I feel... when...","Ask one question to understand before you explain."],a:"Write one sentence starting with 'I feel...'"},
+ {k:["friend","social","meet","network","people","talk to"],t:["Send one short message to someone you have not talked to in a while.","Ask open questions and listen more than you speak.","Show up regularly in one place or group."],a:"Message one person today."},
+ {k:["family","parents","wife","husband","partner","kids","brother","sister"],t:["Share your day for 10 minutes without phones.","Say thank you out loud for one specific thing.","Agree on one small shared routine."],a:"Say a specific thank you to someone at home."}],
+ fb:{t:["Listen first, then respond.","Clear, kind and specific works better than hints.","Small daily moments build strong relationships."],a:"Say one kind, specific thing to someone today."},
+ q:["Which relationship do you want to improve?","What happened that you want to handle better?"],
+ st:["I had an argument with someone","I want to make more friends"]},
+{id:"spark",e:"💡",n:"Spark",r:"Ideas and creativity",lvl:5,
+ topics:[
+ {k:["idea","brainstorm","name","project","think of"],t:["Write 10 bad ideas fast. Quantity unlocks quality.","Combine two things you like into one new thing.","Ask what annoys people and how it could be easier."],a:"Write 10 ideas in 5 minutes without judging."},
+ {k:["block","stuck","creative","inspiration","bored"],t:["Change your place or your tools for 20 minutes.","Set a tiny rule, like three words or one shape, to start.","Look at your work from a stranger's point of view."],a:"Make something small and imperfect in 10 minutes."},
+ {k:["content","video","channel","brand","audience"],t:["Pick one topic and one format and repeat it for 30 days.","Share what you learn while you learn it.","Make every post help one specific person."],a:"Outline your next post in 3 bullet points."}],
+ fb:{t:["Start messy, then shape it.","Constraints help creativity, so give yourself a small rule.","Collect ideas daily and review them weekly."],a:"Write down one idea right now."},
+ q:["What do you want to create?","Who should it help?"],
+ st:["Give me a project idea","I feel creatively stuck"]}
+];
+var CRISIS=["suicide","kill myself","end my life","want to die","self harm","self-harm","hurt myself","no reason to live"];
+var EAT=["starve","purge","anorexi","bulimi","binge","stop eating","hate my body"];
+var OPEN={great:"Love that energy. Let us use it well.",okay:"Okay is a good place to build from.",tired:"Sounds like your energy is low, so let us keep this light.",stressed:"That sounds heavy. Let us make it smaller.",none:"Thanks for sharing that."};
+var MOODS=[["great","😄 Great"],["okay","😐 Okay"],["tired","😴 Tired"],["stressed","😣 Stressed"]];
+var CK="worldly_coach_v1",XP_EACH=3,XP_MAX=5;
+var W=window.Worldly;
+if(W&&W.tools)W.tools.coach={name:"Coach Room",level:1,cost:1};
+var cur=null,mood="none",hist={};
+
+function $(id){return document.getElementById(id)}
+function say(t){$("msg").textContent=t}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function readC(){var d=null;try{d=JSON.parse(localStorage.getItem(CK))}catch(e){}var t=today();if(!d||d.day!==t)d={day:t,n:0};return d}
+function saveC(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
+function hasAny(text,arr){for(var i=0;i<arr.length;i++){if(text.indexOf(arr[i])>=0)return true}return false}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function pickN(a,n){var c=a.slice(),o=[];while(o.length<n&&c.length){o.push(c.splice(Math.floor(Math.random()*c.length),1)[0])}return o}
+function spec(id){for(var i=0;i<SP.length;i++){if(SP[i].id===id)return SP[i]}return null}
+
+function stats(){
+ if(!W)return;
+ $("lvl").textContent=W.level();
+ $("xp").textContent=W.xp();
+ $("en").textContent=W.energyLeft()+"/"+W.maxEnergy();
+}
+
+function renderSpecs(){
+ var lv=W?W.level():1,box=$("specs");
+ box.innerHTML="";
+ SP.forEach(function(s){
+  var b=document.createElement("button");
+  var locked=lv<s.lvl;
+  b.className="sp"+(locked?" lock":"")+(cur===s.id?" on":"");
+  b.setAttribute("data-id",s.id);
+  var t=document.createElement("b");t.textContent=s.e+" "+s.n;
+  var r=document.createElement("span");r.textContent=s.r;
+  b.appendChild(t);b.appendChild(r);
+  if(locked){var l=document.createElement("span");l.className="lk";l.textContent="Unlocks at level "+s.lvl;b.appendChild(l)}
+  box.appendChild(b);
+ });
+}
+
+functio
