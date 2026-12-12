@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://worldly-2-0.pages.dev/</loc>
-  </url>
+<url><loc>https://worldly-2-0.pages.dev/</loc></url>
+<url><loc>https://worldly-2-0.pages.dev/main</loc></url>
+<url><loc>https://worldly-2-0.pages.dev/play</loc></url>
+<url><loc>https://worldly-2-0.pages.dev/prompt-doctor</loc></url>
+<url><loc>https://worldly-2-0.pages.dev/coach</loc></url>
 </urlset>
