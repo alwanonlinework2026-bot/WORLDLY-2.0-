@@ -9,19 +9,23 @@ function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 function readArena(){
 var s=null;try{s=JSON.parse(localStorage.getItem(AK))}catch(e){}
 if(!s||typeof s!=="object")s={xp:0,streak:0,lastFull:"",day:"",done:[false,false,false],badges:[]};
+var points=Number(s.xp);
+s.xp=Number.isFinite(points)&&points>0?Math.floor(points):0;
 return s}
-function xp(){return readArena().xp||0}
+function xp(){return readArena().xp}
 function level(){return Math.floor(Math.sqrt(xp()/50))+1}
 function rank(){var l=level();return l>=6?"Master":l>=4?"Builder":l>=2?"Explorer":"Starter"}
 function nextLevelXP(){var l=level();return 50*l*l}
 function maxEnergy(){return Math.min(15,3+2*(level()-1))}
 function readE(){
 var d=null;try{d=JSON.parse(localStorage.getItem(EK))}catch(e){}
-var t=today();if(!d||d.day!==t)d={day:t,used:0};
+var t=today();if(!d||typeof d!=="object"||d.day!==t)d={day:t,used:0};
+d.used=Math.max(0,Math.floor(Number(d.used)||0));
 return d}
-function energyLeft(){return Math.max(0,maxEnergy()-readE().used)}
+function energyLeft(){return Math.max(0,maxEnergy()-Math.min(maxEnergy(),readE().used))}
 function addXP(n){
-var s=readArena();s.xp=(s.xp||0)+n;
+var gain=Number(n);if(!Number.isFinite(gain)||gain<=0)return;
+var s=readArena();s.xp+=Math.floor(gain);
 try{localStorage.setItem(AK,JSON.stringify(s))}catch(e){}}
 function check(id){
 var t=TOOLS[id];

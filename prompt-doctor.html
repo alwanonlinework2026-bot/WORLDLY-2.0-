@@ -37,12 +37,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
 </head>
 <body>
 <div class="wrap">
-<div class="row"><a href="index.html">&larr; WORLDLY</a><a href="arena.html">Life Arena</a></div>
+<div class="row"><a href="main2">&larr; WORLDLY</a><a href="play">Life Arena</a></div>
 <h1>Dr. Prompt</h1>
 <p class="sub">Paste any AI prompt. Get a score out of 100, see what is missing and copy a stronger version.</p>
 
 <div class="card">
-<div class="row small"><span>Your XP: <b id="xp">0</b></span><span id="left"></span></div>
+<div class="row small"><span>Your XP: <b id="xp">0</b></span><span>AI energy: <b id="energy">3/3</b></span><span id="left"></span></div>
 </div>
 
 <div class="card">
@@ -78,6 +78,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
 <footer>Dr. Prompt checks structure with simple rules. It does not read your meaning like a human expert.<br>&copy; WORLDLY</footer>
 </div>
 
+<script src="worldly.js"></script>
 <script>
 var AK="worldly_life_arena_v1";
 var PK="worldly_prompt_doctor_v1";
@@ -111,22 +112,26 @@ function todayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMont
 function readArena(){
  var s=null;try{s=JSON.parse(localStorage.getItem(AK))}catch(e){}
  if(!s||typeof s!=="object")s={xp:0,streak:0,lastFull:"",day:"",done:[false,false,false],badges:[]};
+ var points=Number(s.xp);s.xp=Number.isFinite(points)&&points>0?Math.floor(points):0;
  return s;
 }
 function award(n){
+ if(window.Worldly){window.Worldly.addXP(n);return}
  var s=readArena();s.xp=(s.xp||0)+n;
  try{localStorage.setItem(AK,JSON.stringify(s))}catch(e){}
 }
 function readDaily(){
  var d=null;try{d=JSON.parse(localStorage.getItem(PK))}catch(e){}
  var t=todayKey();
- if(!d||d.day!==t)d={day:t,n:0};
+ if(!d||typeof d!=="object"||d.day!==t)d={day:t,n:0};
+ d.n=Math.max(0,Math.floor(Number(d.n)||0));
  return d;
 }
 function saveDaily(d){try{localStorage.setItem(PK,JSON.stringify(d))}catch(e){}}
 
 function showXP(){
  document.getElementById("xp").textContent=readArena().xp||0;
+ if(window.Worldly)document.getElementById("energy").textContent=window.Worldly.energyLeft()+"/"+window.Worldly.maxEnergy();
  var left=DAILY_MAX-readDaily().n;
  document.getElementById("left").textContent=left>0?(left+" XP checkups left today"):"Daily XP limit reached";
 }
@@ -135,6 +140,7 @@ function diagnose(){
  var t=document.getElementById("inp").value.trim();
  var msg=document.getElementById("msg");
  if(wc(t)<1){msg.textContent="Paste a prompt first.";return}
+ if(window.Worldly){var access=window.Worldly.use("prompt-doctor");if(!access.ok){msg.textContent=access.reason;showXP();return}}
  var score=0,list=document.getElementById("list"),missing=[];
  list.innerHTML="";
  CHECKS.forEach(function(c){

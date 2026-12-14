@@ -174,7 +174,6 @@ var cur=null,mood="none",hist={};
 function $(id){return document.getElementById(id)}
 function say(t){$("msg").textContent=t}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function readC(){var d=null;try{d=JSON.parse(localStorage.getItem(CK))}catch(e){}var t=today();if(!d||d.day!==t)d={day:t,n:0};return d}
 function saveC(d){try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}
 function hasAny(text,arr){for(var i=0;i<arr.length;i++){if(text.indexOf(arr[i])>=0)return true}return false}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
@@ -204,4 +203,65 @@ function renderSpecs(){
  });
 }
 
-functio
+function readC(){
+ var d=null;
+ try{d=JSON.parse(localStorage.getItem(CK))}catch(e){}
+ if(!d||typeof d!=="object"||d.day!==today())d={day:today(),n:0};
+ d.n=Math.max(0,Math.floor(Number(d.n)||0));
+ return d;
+}
+function appendMessage(who,text){
+ var item=document.createElement("div"),label=document.createElement("small");
+ item.className="m "+(who==="You"?"you":"bot");
+ label.textContent=who;item.appendChild(label);item.appendChild(document.createTextNode(text));
+ $("msgs").appendChild(item);$("msgs").scrollTop=$("msgs").scrollHeight;
+}
+function renderRoom(){
+ var s=spec(cur),room=$("room");
+ if(!s){room.classList.add("hide");return}
+ room.classList.remove("hide");$("rhead").textContent=s.e+" "+s.n;$("rrole").textContent=s.r;
+ $("starters").textContent="";$("moods").textContent="";$("msgs").textContent="";
+ s.st.forEach(function(text){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=text;b.setAttribute("data-starter",text);$("starters").appendChild(b)});
+ MOODS.forEach(function(item){var b=document.createElement("button");b.type="button";b.className="chip"+(mood===item[0]?" on":"");b.textContent=item[1];b.setAttribute("data-mood",item[0]);$("moods").appendChild(b)});
+ var prior=hist[cur]||[];
+ if(prior.length)prior.forEach(function(m){appendMessage(m.who,m.text)});
+ else appendMessage(s.n,OPEN[mood]||OPEN.none+" "+pick(s.q));
+ $("inp").focus();
+}
+function render(){stats();renderSpecs();if(cur&&W&&W.level()<spec(cur).lvl)cur=null;renderRoom()}
+function responseFor(s,text){
+ var lower=text.toLowerCase();
+ if(hasAny(lower,CRISIS))return "I’m really sorry you’re facing this. You deserve immediate support from a real person. If you may act on these thoughts or are in immediate danger, contact your local emergency service now, go to an emergency department, and tell someone you trust so you are not alone. I’m a built-in guide and cannot provide crisis care.";
+ if(hasAny(lower,EAT))return "I’m sorry this is weighing on you. Eating and body image concerns deserve kind, qualified support. Please consider talking with a doctor or licensed mental health professional, and reach out to someone you trust. I can help you think of one small, non-judgmental way to ask for support.";
+ var found=null;
+ for(var i=0;i<s.topics.length;i++){if(hasAny(lower,s.topics[i].k)){found=s.topics[i];break}}
+ if(!found)return pick(s.fb.t)+" "+pick(s.q)+" A small next step: "+s.fb.a;
+ return pick(found.t)+" "+pick(s.q)+" A small next step: "+found.a;
+}
+function send(){
+ if(!cur){say("Choose a specialist first.");return}
+ var input=$("inp"),text=input.value.trim();if(!text){say("Write a message first.");return}
+ var usage=readC();
+ if(W){var check=W.use("coach");if(!check.ok){say(check.reason);stats();return}}
+ appendMessage("You",text);
+ var answer=responseFor(spec(cur),text);
+ appendMessage(spec(cur).n,answer);
+ hist[cur]=hist[cur]||[];hist[cur].push({who:"You",text:text},{who:spec(cur).n,text:answer});
+ input.value="";say("");
+ if(usage.n<XP_MAX){if(W)W.addXP(XP_EACH);usage.n+=1;saveC(usage);say("+"+XP_EACH+" XP earned")}
+ stats();renderSpecs();
+}
+$("specs").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-id]");if(!b)return;
+ var s=spec(b.getAttribute("data-id"));if(!s)return;
+ if(W&&W.level()<s.lvl){say("Unlocks at level "+s.lvl);return}
+ cur=s.id;mood="none";say("");render();
+});
+$("starters").addEventListener("click",function(e){var b=e.target.closest("button[data-starter]");if(b){$("inp").value=b.getAttribute("data-starter");$("inp").focus()}});
+$("moods").addEventListener("click",function(e){var b=e.target.closest("button[data-mood]");if(b){mood=b.getAttribute("data-mood");renderRoom()}});
+$("send").addEventListener("click",send);
+$("inp").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
+render();
+</script>
+</body>
+</html>

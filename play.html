@@ -38,7 +38,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
 </head>
 <body>
 <div class="wrap">
-<div class="row"><a href="main.html">&larr; WORLDLY AI Tools</a></div>
+<div class="row"><a href="main2">&larr; WORLDLY AI Tools</a></div>
 <h1>Life Arena</h1>
 <p class="sub">Finish 3 missions, keep your streak, beat Nova. More XP unlocks more AI power.</p>
 
@@ -92,8 +92,12 @@ function load(){
  var s=null;
  try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!s||typeof s!=="object")s={xp:0,streak:0,lastFull:"",day:"",done:[false,false,false],badges:[]};
- if(!Array.isArray(s.done))s.done=[false,false,false];
- if(!Array.isArray(s.badges))s.badges=[];
+ var xp=Number(s.xp),streak=Number(s.streak);
+ s.xp=Number.isFinite(xp)&&xp>0?Math.floor(xp):0;
+ s.streak=Number.isFinite(streak)&&streak>0?Math.floor(streak):0;
+ s.lastFull=typeof s.lastFull==="string"?s.lastFull:"";
+ s.done=Array.isArray(s.done)?[!!s.done[0],!!s.done[1],!!s.done[2]]:[false,false,false];
+ s.badges=Array.isArray(s.badges)?s.badges.filter(function(b){return BADGES.some(function(x){return x[1]===b})}):[];
  var t=todayKey();
  if(s.day!==t){
   s.day=t;s.done=[false,false,false];
@@ -153,8 +157,9 @@ function render(){
   html+='<div class="mission'+(d?" done":"")+'"><div><div class="tag">'+m.tag+' &middot; '+Math.round(m.xp*mult())+' XP</div><p>'+m.text+'</p></div><button '+(d?"disabled":"")+' data-i="'+i+'">'+(d?"Done":"Complete")+'</button></div>';
  });
  document.getElementById("list").innerHTML=html;
- var bs=S.badges.length?S.badges.map(function(b){return"<span>"+b+"</span>"}).join(""):'<span class="small">Keep your streak to unlock badges</span>';
- document.getElementById("badges").innerHTML=bs;
+ var badgeBox=document.getElementById("badges");badgeBox.textContent="";
+ if(S.badges.length){S.badges.forEach(function(b){var badge=document.createElement("span");badge.textContent=String(b);badgeBox.appendChild(badge)})}
+ else{var empty=document.createElement("span");empty.className="small";empty.textContent="Keep your streak to unlock badges";badgeBox.appendChild(empty)}
 }
 
 document.getElementById("list").addEventListener("click",function(e){
